@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор дальности атаки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        select, input[type="checkbox"] {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+            margin: 0 auto;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 40px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+        }
+
+        .result-values {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .result-value {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .result-value .label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .result-value .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .result-params {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .result-params-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .param-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .param-label {
+            font-weight: 600;
+        }
+
+        .results-header {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Калькулятор максимальной дальности атаки</h1>
+        
+        <form id="calculatorForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="move1">Move 1:</label>
+                    <select id="move1" name="move1">
+                        <option value="">-</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="move2">Move 2:</label>
+                    <select id="move2" name="move2">
+                        <option value="">-</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="move3">Move 3:</label>
+                    <select id="move3" name="move3">
+                        <option value="">-</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="move4">Move 4:</label>
+                    <select id="move4" name="move4">
+                        <option value="">-</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="baseSize">Base Size:</label>
+                    <select id="baseSize" name="baseSize" required>
+                        <option value="Small (28)">Small (28)</option>
+                        <option value="Medium (50)">Medium (50)</option>
+                        <option value="Large (70)">Large (70)</option>
+                        <option value="Huge (100)">Huge (100)</option>
+                        <option value="Oblong (173 x 100)">Oblong (173 x 100)</option>
+                        <option value="Long Oblong (200 x 100)">Long Oblong (200 x 100)</option>
+                        <option value="Massive (120)">Massive (120)</option>
+                        <option value="Colossal (150)">Colossal (150)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="gunRange">Gun Range:</label>
+                    <select id="gunRange" name="gunRange" required>
+                        <option value="melee">Melee</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                    </select>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="infiltrate" name="infiltrate">
+                    <label for="infiltrate">Infiltrate</label>
+                </div>
+
+                <div class="form-group">
+                    <label for="deployment">Deployment:</label>
+                    <select id="deployment" name="deployment" disabled>
+                        <option value="6">6</option>
+                        <option value="9">9</option>
+                    </select>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="transport" name="transport">
+                    <label for="transport">Transport</label>
+                </div>
+
+                <div class="form-group">
+                    <label for="transportMove">Transport Move:</label>
+                    <select id="transportMove" name="transportMove" disabled>
+                        <option value="">-</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="transportSize">Transport Size:</label>
+                    <select id="transportSize" name="transportSize" disabled>
+                        <option value="">-</option>
+                        <option value="Small (28)">Small (28)</option>
+                        <option value="Medium (50)">Medium (50)</option>
+                        <option value="Large (70)">Large (70)</option>
+                        <option value="Huge (100)">Huge (100)</option>
+                        <option value="Oblong (173 x 100)">Oblong (173 x 100)</option>
+                        <option value="Long Oblong (200 x 100)">Long Oblong (200 x 100)</option>
+                        <option value="Massive (120)">Massive (120)</option>
+                        <option value="Colossal (150)">Colossal (150)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit">Calculate</button>
+        </form>
+
+        <div id="results" class="results"></div>
+    </div>
+
+    <script>
+        const INCH_TO_MM = 25.4;
+        const RANGE_TO_INCH = 6;
+
+        const MOVE_MAPPING = {
+            1: {
+                "Small (28)": 4.064,
+                "Medium (50)": 4.479,
+                "Large (70)": 5.265,
+                "Huge (100)": 6.456,
+                "Oblong (173 x 100)": 9.4,
+                "Long Oblong (200 x 100)": 10.385,
+                "Massive (120)": 7.24,
+                "Colossal (150)": 8.44,
+            },
+            2: {
+                "Small (28)": 6.064,
+                "Medium (50)": 6.479,
+                "Large (70)": 7.265,
+                "Huge (100)": 8.456,
+                "Oblong (173 x 100)": 11.4,
+                "Long Oblong (200 x 100)": 12.385,
+                "Massive (120)": 9.24,
+                "Colossal (150)": 10.44,
+            },
+            3: {
+                "Small (28)": 8.064,
+                "Medium (50)": 8.354,
+                "Large (70)": 9.14,
+                "Huge (100)": 10.331,
+                "Oblong (173 x 100)": 13.4,
+                "Long Oblong (200 x 100)": 14.385,
+                "Massive (120)": 11.24,
+                "Colossal (150)": 12.44,
+            },
+        };
+
+        // Toggle deployment field based on infiltrate checkbox
+        document.getElementById('infiltrate').addEventListener('change', function() {
+            document.getElementById('deployment').disabled = !this.checked;
+        });
+
+        // Toggle transport fields based on transport checkbox
+        document.getElementById('transport').addEventListener('change', function() {
+            document.getElementById('transportMove').disabled = !this.checked;
+            document.getElementById('transportSize').disabled = !this.checked;
+        });
+
+        function calculateThreatRange(params) {
+            let path = 4 / INCH_TO_MM;
+
+            if (params.infiltrate) {
+                path += params.deployment;
+            }
+
+            if (params.transport) {
+                path += MOVE_MAPPING[params.transportMove][params.transportSize] + 
+                        MOVE_MAPPING[1][params.baseSize];
+            }
+
+            for (let move of [params.move1, params.move2, params.move3, params.move4]) {
+                if (!move) break;
+                path += MOVE_MAPPING[move][params.baseSize];
+            }
+
+            if (params.gunRange !== "melee") {
+                path += params.gunRange * RANGE_TO_INCH;
+            }
+
+            return {
+                inches: path,
+                mm: path * INCH_TO_MM,
+                rangeUnits: path / RANGE_TO_INCH
+            };
+        }
+
+        document.getElementById('calculatorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            
+            const params = {
+                move1: formData.get('move1') ? parseInt(formData.get('move1')) : null,
+                move2: formData.get('move2') ? parseInt(formData.get('move2')) : null,
+                move3: formData.get('move3') ? parseInt(formData.get('move3')) : null,
+                move4: formData.get('move4') ? parseInt(formData.get('move4')) : null,
+                infiltrate: document.getElementById('infiltrate').checked,
+                deployment: parseInt(formData.get('deployment')),
+                baseSize: formData.get('baseSize'),
+                gunRange: formData.get('gunRange') === 'melee' ? 'melee' : parseInt(formData.get('gunRange')),
+                transport: document.getElementById('transport').checked,
+                transportMove: formData.get('transportMove') ? parseInt(formData.get('transportMove')) : null,
+                transportSize: formData.get('transportSize') || null,
+            };
+
+            const result = calculateThreatRange(params);
+
+            // Create result card
+            const resultCard = document.createElement('div');
+            resultCard.className = 'result-card';
+            
+            resultCard.innerHTML = `
+                <div class="result-values">
+                    <div class="result-value">
+                        <div class="label">Inches</div>
+                        <div class="value">${result.inches.toFixed(2)}</div>
+                    </div>
+                    <div class="result-value">
+                        <div class="label">Millimeters</div>
+                        <div class="value">${result.mm.toFixed(2)}</div>
+                    </div>
+                    <div class="result-value">
+                        <div class="label">Range Units</div>
+                        <div class="value">${result.rangeUnits.toFixed(2)}</div>
+                    </div>
+                </div>
+                <div class="result-params">
+                    <strong>Параметры расчета:</strong>
+                    <div class="result-params-grid">
+                        <div class="param-item">
+                            <span class="param-label">Move 1:</span>
+                            <span>${params.move1 || '-'}</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Move 2:</span>
+                            <span>${params.move2 || '-'}</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Move 3:</span>
+                            <span>${params.move3 || '-'}</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Move 4:</span>
+                            <span>${params.move4 || '-'}</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Base Size:</span>
+                            <span>${params.baseSize}</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Gun Range:</span>
+                            <span>${params.gunRange}</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Infiltrate:</span>
+                            <span>${params.infiltrate ? 'Да' : 'Нет'}</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Deployment:</span>
+                            <span>${params.infiltrate ? params.deployment : '-'}</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Transport:</span>
+                            <span>${params.transport ? 'Да' : 'Нет'}</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Transport Move:</span>
+                            <span>${params.transport && params.transportMove ? params.transportMove : '-'}</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Transport Size:</span>
+                            <span>${params.transport && params.transportSize ? params.transportSize : '-'}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const resultsDiv = document.getElementById('results');
+            
+            // Add header if this is the first result
+            if (resultsDiv.children.length === 0) {
+                const header = document.createElement('div');
+                header.className = 'results-header';
+                header.textContent = 'История расчетов';
+                resultsDiv.appendChild(header);
+            }
+
+            resultsDiv.appendChild(resultCard);
+        });
+    </script>
+</body>
+</html>
