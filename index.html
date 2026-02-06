@@ -482,8 +482,13 @@
                 header.textContent = 'История расчетов';
                 resultsDiv.appendChild(header);
             }
-
-            resultsDiv.appendChild(resultCard);
+            
+            // Insert new result right after the header (at the beginning of results)
+            if (resultsDiv.children.length > 1) {
+                resultsDiv.insertBefore(resultCard, resultsDiv.children[1]);
+            } else {
+                resultsDiv.appendChild(resultCard);
+            }
         });
     </script>
 </body>
